@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مینی‌اپ لاکچری | مدیریت کانال و گروه</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060607; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+    --line:rgba(232,196,118,.22); --line-soft:rgba(255,255,255,.08);
+    --gold:#e8c476; --gold2:#b98a2f; --gold3:#fff0c2;
+    --text:#f5efe2; --muted:#a79f8d; --danger:#ff7a6b; --ok:#7fe0a8;
+    --radius:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Vazirmatn",Tahoma,system-ui,sans-serif; color:var(--text);
+    background:
+      radial-gradient(560px 340px at 85% -80px, rgba(232,196,118,.20), transparent 65%),
+      radial-gradient(480px 320px at 0% 30%, rgba(185,138,47,.10), transparent 60%),
+      radial-gradient(700px 500px at 50% 115%, rgba(232,196,118,.08), transparent 60%),
+      var(--bg);
+    min-height:100dvh; overflow-x:hidden;
+  }
+  .app{max-width:480px;margin:0 auto;padding:18px 16px 118px;position:relative}
+  .gold-text{background:linear-gradient(120deg,var(--gold3),var(--gold) 45%,var(--gold2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:12px;padding:6px 2px 18px}
+  .logo{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#2a2110,#141007);border:1px solid var(--line);
+    box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,240,194,.25);color:var(--gold)}
+  .logo svg{width:28px;height:28px}
+  header h1{font-size:19px;font-weight:900;margin:0;line-height:1.35}
+  header p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .user-chip{margin-inline-start:auto;display:flex;align-items:center;gap:8px;
+    padding:7px 12px 7px 8px;border-radius:999px;background:var(--panel);
+    border:1px solid var(--line-soft);backdrop-filter:blur(12px);font-size:12.5px;font-weight:700}
+  .avatar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+    font-weight:900;color:#241a05;background:linear-gradient(135deg,var(--gold3),var(--gold2))}
+  /* ---------- cards ---------- */
+  .card{background:linear-gradient(150deg,var(--panel2),var(--panel));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .hero{position:relative;overflow:hidden;padding:22px;border-color:var(--line)}
+  .hero::after{content:"";position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;
+    background:radial-gradient(circle,rgba(232,196,118,.28),transparent 65%);pointer-events:none}
+  .hero .kicker{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+  .hero h2{margin:6px 0 4px;font-size:24px;font-weight:900;line-height:1.5}
+  .hero p{margin:0;color:var(--muted);font-size:13.5px;line-height:2}
+  .premium-pill{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:8px 14px;
+    border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid var(--line);
+    background:rgba(232,196,118,.10);color:var(--gold3)}
+  .premium-pill svg{width:16px;height:16px;color:var(--gold)}
+  .premium-pill.free{color:var(--muted);border-color:var(--line-soft);background:var(--panel)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .stat{padding:18px 16px}
+  .stat .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--gold);
+    background:rgba(232,196,118,.10);border:1px solid var(--line);margin-bottom:12px}
+  .stat .ic svg{width:22px;height:22px}
+  .stat b{font-size:26px;font-weight:900;display:block;line-height:1.2}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .section-title{display:flex;align-items:center;gap:9px;margin:26px 2px 12px;
+    font-size:16px;font-weight:900}
+  .section-title svg{width:20px;height:20px;color:var(--gold)}
+  .section-title .more{margin-inline-start:auto;font-size:12px;color:var(--gold);font-weight:700;
+    background:none;border:0;font-family:inherit;cursor:pointer}
+  /* ---------- list rows ---------- */
+  .row{display:flex;align-items:center;gap:13px;padding:16px;margin-bottom:11px;width:100%;
+    text-align:right;font-family:inherit;color:var(--text);cursor:pointer}
+  .row:active{transform:scale(.99)}
+  .row .ic{width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:grid;place-items:center;
+    color:var(--gold);background:rgba(232,196,118,.09);border:1px solid var(--line)}
+  .row .ic svg{width:24px;height:24px}
+  .row .grow{flex:1;min-width:0}
+  .row h3{margin:0;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.9;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chev{color:var(--muted);flex:0 0 auto}
+  .chev svg{width:18px;height:18px;display:block}
+  .badge{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line);color:var(--gold3);background:rgba(232,196,118,.10);white-space:nowrap}
+  .badge.dim{color:var(--muted);border-color:var(--line-soft);background:var(--panel)}
+  /* ---------- toggles ---------- */
+  .toggle-row{display:flex;align-items:center;gap:13px;padding:15px 16px;margin-bottom:11px}
+  .toggle-row .ic{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;
+    color:var(--gold);background:rgba(232,196,118,.09);border:1px solid var(--line)}
+  .toggle-row .ic svg{width:23px;height:23px}
+  .toggle-row .grow{flex:1;min-width:0}
+  .toggle-row h3{margin:0;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .toggle-row p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.9}
+  .pro-tag{font-size:10px;font-weight:900;color:#241a05;padding:2px 8px;border-radius:999px;
+    background:linear-gradient(120deg,var(--gold3),var(--gold2))}
+  .switch{position:relative;width:54px;height:31px;flex:0 0 54px;border-radius:999px;cursor:pointer;
+    background:rgba(255,255,255,.10);border:1px solid var(--line-soft);transition:.25s}
+  .switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:23px;height:23px;
+    border-radius:50%;background:#cfc8b8;transition:.25s;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  .switch.on{background:linear-gradient(120deg,var(--gold2),var(--gold));
+    border-color:rgba(255,240,194,.6);box-shadow:0 0 18px rgba(232,196,118,.35)}
+  .switch.on::after{transform:translateX(-23px);background:#fff8e6}
+  .switch.pending{outline:2px dashed rgba(232,196,118,.7);outline-offset:3px}
+  /* ---------- buttons ---------- */
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:15px;
+    border-radius:16px;border:0;cursor:pointer;font-family:inherit;font-size:15px;font-weight:900;
+    color:#241a05;background:linear-gradient(120deg,var(--gold3),var(--gold) 55%,var(--gold2));
+    box-shadow:0 14px 32px rgba(185,138,47,.35)}
+  .btn:active{transform:scale(.985)}
+  .btn svg{width:19px;height:19px}
+  .btn.ghost{background:var(--panel);color:var(--text);border:1px solid var(--line-soft);
+    box-shadow:none;font-weight:800}
+  .btn.danger{background:rgba(255,122,107,.12);color:var(--danger);
+    border:1px solid rgba(255,122,107,.35);box-shadow:none}
+  .icon-btn{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;cursor:pointer;
+    background:var(--panel);border:1px solid var(--line-soft);color:var(--gold)}
+  .icon-btn svg{width:20px;height:20px}
+  .back-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .back-row h2{margin:0;font-size:18px;font-weight:900;flex:1;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* ---------- premium ---------- */
+  .plan{position:relative;padding:22px;margin-bottom:14px;overflow:hidden}
+  .plan.featured{border-color:var(--line);
+    background:linear-gradient(155deg,rgba(232,196,118,.16),rgba(255,255,255,.03) 55%)}
+  .plan .tag{position:absolute;top:16px;inset-inline-end:16px}
+  .plan h3{margin:0 0 4px;font-size:17px;font-weight:900;display:flex;gap:9px;align-items:center}
+  .plan h3 svg{width:21px;height:21px;color:var(--gold)}
+  .plan .price{font-size:30px;font-weight:900;margin:10px 0 2px}
+  .plan .price small{font-size:13px;color:var(--muted);font-weight:700}
+  .plan .per{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .features{list-style:none;margin:18px 0;padding:20px}
+  .features li{display:flex;gap:11px;align-items:flex-start;padding:8px 0;font-size:14px;line-height:1.9}
+  .features svg{width:19px;height:19px;flex:0 0 19px;color:var(--gold);margin-top:4px}
+  /* ---------- empty / banner ---------- */
+  .empty{padding:34px 24px;text-align:center}
+  .empty .ic{width:68px;height:68px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;
+    color:var(--gold);background:rgba(232,196,118,.09);border:1px solid var(--line)}
+  .empty .ic svg{width:34px;height:34px}
+  .empty h3{margin:0 0 8px;font-size:16px;font-weight:900}
+  .empty p{margin:0;color:var(--muted);font-size:13px;line-height:2.1}
+  .banner{display:flex;gap:11px;padding:15px 16px;margin-bottom:14px;font-size:13px;line-height:2;
+    border-color:var(--line);color:var(--gold3)}
+  .banner svg{width:20px;height:20px;flex:0 0 20px;color:var(--gold);margin-top:3px}
+  /* ---------- bottom nav ---------- */
+  nav{position:fixed;bottom:0;left:0;right:0;z-index:40;
+    padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+  .nav-inner{max-width:452px;margin:0 auto;display:flex;gap:4px;padding:9px;
+    border-radius:24px;background:rgba(14,13,11,.82);border:1px solid var(--line);
+    backdrop-filter:blur(20px);box-shadow:0 22px 50px rgba(0,0,0,.65)}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;
+    border:0;background:none;cursor:pointer;font-family:inherit;color:var(--muted);
+    font-size:11px;font-weight:800;border-radius:16px;position:relative}
+  .nav-item svg{width:23px;height:23px}
+  .nav-item.active{color:var(--gold3);background:linear-gradient(160deg,rgba(232,196,118,.20),rgba(232,196,118,.05))}
+  /* ---------- pending bar / modal / toast ---------- */
+  .pending-bar{position:fixed;left:0;right:0;bottom:104px;z-index:41;padding:0 16px;
+    transform:translateY(16px);opacity:0;pointer-events:none;transition:.3s}
+  .pending-bar.show{transform:none;opacity:1;pointer-events:auto}
+  .pending-inner{max-width:448px;margin:0 auto;padding:14px;border-radius:20px;
+    background:rgba(20,17,10,.94);border:1px solid var(--line);backdrop-filter:blur(18px);
+    box-shadow:0 24px 55px rgba(0,0,0,.7)}
+  .pending-inner p{margin:0 0 12px;font-size:13px;line-height:2;color:var(--gold3)}
+  .pending-actions{display:flex;gap:10px}
+  .pending-actions .btn{padding:13px}
+  .modal-wrap{position:fixed;inset:0;z-index:60;display:none;place-items:end center;
+    background:rgba(0,0,0,.66);backdrop-filter:blur(6px);padding:16px}
+  .modal-wrap.show{display:grid}
+  .modal{width:100%;max-width:448px;padding:24px;border-radius:26px;
+    background:linear-gradient(160deg,#1b1710,#100e0a);border:1px solid var(--line)}
+  .modal h3{margin:0 0 8px;font-size:17px;font-weight:900}
+  .modal p{margin:0 0 20px;color:var(--muted);font-size:13.5px;line-height:2.1}
+  .toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-24px);z-index:70;
+    max-width:min(92vw,448px);padding:13px 20px;border-radius:16px;font-size:13.5px;font-weight:800;
+    line-height:1.9;text-align:center;color:var(--gold3);background:rgba(22,18,10,.95);
+    border:1px solid var(--line);box-shadow:0 20px 45px rgba(0,0,0,.65);
+    opacity:0;pointer-events:none;transition:.3s}
+  .toast.show{transform:translate(-50%,0);opacity:1}
+  .fade{animation:fadeUp .45s cubic-bezier(.2,.8,.25,1) both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .skeleton{padding:60px 24px;text-align:center;color:var(--muted);font-size:14px}
+  .spin{width:44px;height:44px;margin:0 auto 18px;border-radius:50%;
+    border:3px solid rgba(232,196,118,.2);border-top-color:var(--gold);animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8.5 7.2 12 12 5.5 16.8 12 21 8.5 19.4 18H4.6L3 8.5Z" fill="currentColor"/><path d="M5 20.5h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3.5h10L21 9.5 12 20.5 3 9.5 7 3.5Z"/><path d="M3 9.5h18M12 20.5 8.5 9.5 12 3.5l3.5 6L12 20.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 19 5.8v5.4c0 4.8-3 7.8-7 9.8-4-2-7-5-7-9.8V5.8L12 3Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-mega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10v4.5L15 19V5L4 10Z"/><path d="M7 14.5V19a2 2 0 0 0 4 0v-3.2M18.5 9a4.5 4.5 0 0 1 0 6" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 20c.6-3.4 3-5 6-5s5.4 1.6 6 5M16 5.4a3.5 3.5 0 0 1 0 6.2M18.4 15.4c1.5.7 2.4 2.1 2.7 4.6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 1 0-6.4-6.4l-1.6 1.6M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 1 0 6.4 6.4l1.6-1.6"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.5 19 12l-6 6.5M19 12H8a5 5 0 0 0-5 5v1.5"/></symbol>
+    <symbol id="i-at" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.6 7.2"/></symbol>
+    <symbol id="i-sticker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5V4Z"/><path d="M19 14h-6v6"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 9c2.5-2.6 5-2.6 7.5 0S15.5 11.6 18 9l3-2.6M3 15.5c2.5-2.6 5-2.6 7.5 0s5 2.6 7.5 0l3-2.6"/></symbol>
+    <symbol id="i-ban" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3ZM19 15.5l.9 2.6 2.6.9-2.6.9L19 22.5l-.9-2.6-2.6-.9 2.6-.9L19 15.5Z"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M12 4.5h.01" stroke-width="2.4"/><circle cx="9.2" cy="13.2" r="1" fill="currentColor"/><circle cx="14.8" cy="13.2" r="1" fill="currentColor"/><path d="M9.5 16.5h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5M12 14.5v2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5L19.5 7"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5V8h-4.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15M9.5 6V4h5v2M6.5 6.5l1 13h9l1-13M10 10.5v6M14 10.5v6"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10.5h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12l1-7.5Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header>
+    <div class="logo"><svg><use href="#i-crown"/></svg></div>
+    <div>
+      <h1>پنل <span class="gold-text">لاکچری</span> مدیریت</h1>
+      <p>گروه‌ها و کانال‌هایت، در یک نگاه</p>
+    </div>
+    <div class="user-chip" id="userChip" hidden>
+      <span class="avatar" id="userAvatar">؟</span><span id="userName"></span>
+    </div>
+  </header>
+  <main id="view"><div class="card skeleton"><div class="spin"></div>در حال آماده‌سازی پنل لاکچری…</div></main>
+</div>
+
+<div class="pending-bar" id="pendingBar">
+  <div class="pending-inner">
+    <p id="pendingText"></p>
+    <div class="pending-actions">
+      <button class="btn" id="pendingApply"><svg><use href="#i-check"/></svg>ثبت تغییرات</button>
+      <button class="btn ghost" id="pendingCancel" style="flex:0 0 110px">لغو</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-inner" id="nav"></div>
+</nav>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal">
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <div class="pending-actions">
+      <button class="btn danger" id="modalYes">بله، انجام بده</button>
+      <button class="btn ghost" id="modalNo" style="flex:0 0 110px">لغو</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready(); tg.expand();
+  try { tg.setHeaderColor("#060607"); tg.setBackgroundColor("#060607"); } catch (e) {}
+}
+const haptic = (kind) => {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (kind === "ok") tg.HapticFeedback.notificationOccurred("success");
+    else if (kind === "err") tg.HapticFeedback.notificationOccurred("error");
+    else tg.HapticFeedback.impactOccurred(kind || "light");
+  } catch (e) {}
+};
+const icon = (id, cls) => `<svg class="${cls || ""}"><use href="#${id}"/></svg>`;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const faNum = (n) => Number(n || 0).toLocaleString("fa-IR");
+const faDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  try {
+    return d.toLocaleString("fa-IR", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"});
+  } catch (e) { return d.toLocaleString(); }
+};
+
+const TOGGLES = [
+  ["anti_link",     "ضد لینک",            "حذف خودکار لینک‌های ارسالی اعضا",        "i-link"],
+  ["anti_forward",  "ضد فوروارد",         "حذف پیام‌های فورواردشده از کانال‌ها",     "i-forward"],
+  ["anti_mention",  "ضد منشن",            "حذف منشن کانال‌ها و تبلیغ‌های پنهان",     "i-at"],
+  ["anti_sticker",  "ضد استیکر و گیف",    "حذف استیکر، گیف و مدیای متحرک",           "i-sticker"],
+  ["anti_flood",    "ضد فلاد",            "مهار پیام‌های پشت‌سرهم و اسپم",           "i-wave"],
+  ["banned_words_on","فیلتر کلمات ممنوعه","حذف خودکار پیام‌های حاوی کلمات ممنوعه",    "i-ban"],
+  ["welcome_on",    "پیام خوش‌آمد",       "خوش‌آمدگویی خودکار به اعضای جدید",         "i-spark"],
+  ["captcha_on",    "کپچای عضو جدید",     "تأیید «ربات نیستم» برای اعضای تازه",       "i-robot"],
+  ["locked",        "قفل گروه",           "بستن ارسال پیام برای اعضای عادی",          "i-lock"],
+  ["night_lock_on", "قفل شبانه",          "قفل خودکار گروه در ساعت‌های شب",           "i-moon"],
+];
+const TOGGLE_LABEL = Object.fromEntries(TOGGLES.map(([k, label]) => [k, label]));
+
+const NAV = [
+  ["dashboard", "داشبورد", "i-grid"],
+  ["groups",    "گروه‌ها", "i-users"],
+  ["channels",  "کانال‌ها", "i-mega"],
+  ["scheduled", "زمان‌بندی", "i-clock"],
+  ["premium",   "پریمیوم", "i-gem"],
+];
+
+let DATA = null;          // اسنپ‌شات فعلی
+let MODE = "loading";     // api | static | demo | empty
+let screen = "dashboard"; // صفحه‌ی فعلی
+let openGroupId = null;   // گروه بازشده در جزئیات
+let pending = new Map();  // تغییرات ثبت‌نشده در حالت استاتیک: "chat_id:key" → {chat_id,key,value}
+
+function demoData() {
+  const at = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+  return {
+    v: 1,
+    user: {id: 1, name: "بهزاد", username: "behzad"},
+    premium: false, until: null,
+    prices: {m1: 100000, m3: 270000},
+    groups: [
+      {id: -1001, title: "گروه فروشگاه تهران", settings: {anti_link:1, anti_forward:1, anti_mention:0, anti_sticker:0, anti_flood:1, banned_words_on:1, welcome_on:1, captcha_on:0, locked:0, night_lock_on:1}},
+      {id: -1002, title: "انجمن برنامه‌نویسان", settings: {anti_link:0, anti_forward:0, anti_mention:1, anti_sticker:1, anti_flood:1, banned_words_on:1, welcome_on:0, captcha_on:0, locked:0, night_lock_on:0}},
+      {id: -1003, title: "گروه پشتیبانی مشتریان", settings: {anti_link:1, anti_forward:1, anti_mention:1, anti_sticker:0, anti_flood:1, banned_words_on:1, welcome_on:1, captcha_on:1, locked:0, night_lock_on:0}},
+    ],
+    channels: [
+      {id: -2001, title: "کانال اخبار فروشگاه"},
+      {id: -2002, title: "آفرهای روزانه"},
+    ],
+    scheduled: [
+      {id: 1, channel_id: -2001, channel_title: "کانال اخبار فروشگاه", text: "جشنواره‌ی فروش پاییزه از فردا شروع می‌شود؛ تا ۴۰٪ تخفیف روی همه‌ی محصولات.", at: at(5)},
+      {id: 2, channel_id: -2002, channel_title: "آفرهای روزانه", text: "آفر امروز: ارسال رایگان برای سفارش‌های بالای ۵۰۰ هزار تومان.", at: at(26)},
+      {id: 3, channel_id: -2001, channel_title: "کانال اخبار فروشگاه", text: "محصول جدید رسید؛ برای مشاهده روی دکمه‌ی زیر پست بزنید.", at: at(50)},
+    ],
+  };
+}
+function emptyData() {
+  const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+  return {v:1, user:{id:u.id||0, name:u.first_name||"کاربر عزیز", username:u.username||""},
+          premium:false, until:null, prices:{m1:100000, m3:270000},
+          groups:[], channels:[], scheduled:[]};
+}
+function snapshotFromParam() {
+  const d = new URLSearchParams(location.search).get("d");
+  if (!d) return null;
+  try {
+    const b64 = d.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64 + "=".repeat((4 - b64.length % 4) % 4));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+  } catch (e) { return null; }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+}
+
+/* ---------------- اکشن‌ها ---------------- */
+async function apiCall(path, body) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 3500);
+  try {
+    const res = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: {"Content-Type": "application/json",
+                "X-Telegram-Init-Data": tg ? tg.initData : ""},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
+async function doAction(action, demoApply) {
+  if (MODE === "api") {
+    const res = await apiCall("/api/miniapp/action", action);
+    if (res && res.snapshot) {
+      DATA = res.snapshot;
+      toast(res.text || "انجام شد");
+      haptic(res.ok ? "ok" : "err");
+      render();
+      return res.ok;
+    }
+    toast("ارتباط با سرور برقرار نشد؛ دوباره تلاش کن.");
+    haptic("err");
+    return false;
+  }
+  if (MODE === "demo") {
+    if (demoApply) demoApply();
+    toast("حالت نمایشی است؛ در ربات واقعی این تغییر همان لحظه اعمال می‌شود.");
+    haptic("ok");
+    render();
+    return true;
+  }
+  // حالت استاتیک: اکشن با sendData به ربات برمی‌گردد و مینی‌اپ بسته می‌شود
+  if (tg && tg.sendData) {
+    haptic("ok");
+    tg.sendData(JSON.stringify(action));
+    return true;
+  }
+  toast("برای اعمال تغییر، مینی‌اپ را از دکمه‌ی پایین صفحه‌ی چت ربات باز کن.");
+  haptic("err");
+  return false;
+}
+
+/* ---------------- رندر ---------------- */
+const view = document.getElementById("view");
+const navEl = document.getElementById("nav");
+
+function renderNav() {
+  const active = screen === "group" ? "groups" : screen;
+  navEl.innerHTML = NAV.map(([id, label, ic]) =>
+    `<button class="nav-item ${active === id ? "active" : ""}" data-nav="${id}">
+       ${icon(ic)}<span>${label}</span></button>`).join("");
+  navEl.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => {
+    haptic("light");
+    screen = b.dataset.nav; openGroupId = null; clearPending();
+    location.hash = screen;
+    render();
+  });
+}
+
+function premiumPill() {
+  if (DATA.premium) {
+    return `<span class="premium-pill">${icon("i-gem")}اشتراک پریمیوم فعال${
+      DATA.until ? " تا " + esc(faDate(DATA.until)) : ""}</span>`;
+  }
+  return `<span class="premium-pill free">${icon("i-gem")}نسخه‌ی رایگان — برای امکانات کامل پریمیوم شو</span>`;
+}
+
+function groupRow(g) {
+  const active = TOGGLES.filter(([k]) => g.settings[k]).length;
+  return `<button class="card row fade" data-group="${g.id}">
+    <span class="ic">${icon("i-users")}</span>
+    <span class="grow"><h3>${esc(g.title)}</h3>
+      <p>${faNum(active)} فیلتر فعال از ${faNum(TOGGLES.length)} تنظیم</p></span>
+    ${g.settings.locked ? `<span class="badge">قفل است</span>` : ""}
+    <span class="chev">${icon("i-chev")}</span></button>`;
+}
+function channelRow(c) {
+  const count = DATA.scheduled.filter((s) => s.channel_id === c.id).length;
+  return `<div class="card row fade">
+    <span class="ic">${icon("i-mega")}</span>
+    <span class="grow"><h3>${esc(c.title)}</h3>
+      <p>${count ? faNum(count) + " پست در صف انتشار" : "پست زمان‌بندی‌شده‌ای در صف نیست"}</p></span>
+    <span class="badge ${count ? "" : "dim"}">${count ? "فعال" : "آرام"}</span></div>`;
+}
+function scheduledRow(s) {
+  return `<div class="card row fade" style="cursor:default">
+    <span class="ic">${icon("i-cal")}</span>
+    <span class="grow"><h3>${esc(s.channel_title)}</h3>
+      <p>${esc(s.text || "پست بدون متن")}</p>
+      <p style="color:var(--gold)">${icon("i-clock")} ${esc(faDate(s.at))}</p></span>
+    <button class="icon-btn" data-cancel="${s.id}" aria-label="لغو پست">${icon("i-trash")}</button>
+  </div>`;
+}
+function emptyState(ic, title, text) {
+  return `<div class="card empty fade"><div class="ic">${icon(ic)}</div>
+    <h3>${title}</h3><p>${text}</p></div>`;
+}
+
+function renderDashboard() {
+  const activeFilters = DATA.groups.reduce(
+    (sum, g) => sum + TOGGLES.filter(([k]) => g.settings[k]).length, 0);
+  return `
+  ${MODE === "empty" ? `<div class="card banner fade">${icon("i-spark")}
+    <span>برای دیدن داده‌های واقعی، مینی‌اپ را از دکمه‌ی «مینی‌اپ لاکچری» پایین صفحه‌ی چت ربات باز کن.</span></div>` : ""}
+  <section class="card hero fade">
+    <div class="kicker">سلام ${esc(DATA.user.name)}، خوش برگشتی</div>
+    <h2>امپراتوری <span class="gold-text">تلگرامی‌ات</span><br>زیر کنترل توست</h2>
+    <p>گروه‌ها پاک، کانال‌ها سر وقت و اسپم‌ها بیرون در؛ همه‌چیز از همین پنل.</p>
+    ${premiumPill()}
+  </section>
+  <div class="grid">
+    <div class="card stat fade"><div class="ic">${icon("i-users")}</div>
+      <b>${faNum(DATA.groups.length)}</b><span>گروه تحت مدیریت</span></div>
+    <div class="card stat fade"><div class="ic">${icon("i-mega")}</div>
+      <b>${faNum(DATA.channels.length)}</b><span>کانال ثبت‌شده</span></div>
+    <div class="card stat fade"><div class="ic">${icon("i-shield")}</div>
+      <b>${faNum(activeFilters)}</b><span>فیلتر فعال در گروه‌ها</span></div>
+    <div class="card stat fade"><div class="ic">${icon("i-clock")}</div>
+      <b>${faNum(DATA.scheduled.length)}</b><span>پست در صف انتشار</span></div>
+  </div>
+  <div class="section-title">${icon("i-users")}گروه‌های تو
+    <button class="more" data-goto="groups">همه‌ی گروه‌ها</button></div>
+  ${DATA.groups.length ? DATA.groups.slice(0, 3).map(groupRow).join("")
+    : emptyState("i-users", "هنوز گروهی ثبت نشده",
+        "ربات را به گروهت اضافه و ادمین کن؛ بعد از منوی «مدیریت گروه‌ها» در ربات، گروهت اینجا ظاهر می‌شود.")}
+  <div class="section-title">${icon("i-clock")}نزدیک‌ترین انتشارها
+    <button class="more" data-goto="scheduled">همه‌ی زمان‌بندی‌ها</button></div>
+  ${DATA.scheduled.length ? DATA.scheduled.slice(0, 2).map(scheduledRow).join("")
+    : emptyState("i-clock", "صف انتشار خالی است",
+        "از ابزار کانال در ربات، پستت را زمان‌بندی کن تا اینجا در صف ببینی.")}
+  <button class="btn ghost" id="refreshBtn" style="margin-top:18px">
+    ${icon("i-refresh")}به‌روزرسانی اطلاعات</button>`;
+}
+
+function renderGroups() {
+  return `<div class="section-title" style="margin-top:4px">${icon("i-users")}گروه‌های تحت مدیریت</div>
+  ${DATA.groups.length ? DATA.groups.map(groupRow).join("")
+    : emptyState("i-users", "هنوز گروهی ثبت نشده",
+      "۱. ربات را به گروهت اضافه کن.<br>۲. ربات را ادمین کن (حذف پیام، بن، پین).<br>" +
+      "۳. در BotFather با دستور /setprivacy حالت حریم خصوصی را Disable کن.<br>" +
+      "۴. از منوی «مدیریت گروه‌ها» در ربات، گروه را انتخاب کن.")}`;
+}
+
+function renderGroupDetail(g) {
+  const active = TOGGLES.filter(([k]) => g.settings[k]).length;
+  const rows = TOGGLES.map(([key, label, desc, ic]) => {
+    const p = pending.get(g.id + ":" + key);
+    const isPending = !!p;
+    const on = isPending ? p.value : g.settings[key];
+    return `<div class="card toggle-row fade">
+      <span class="ic">${icon(ic)}</span>
+      <span class="grow"><h3>${label}${key === "captcha_on" ? `<span class="pro-tag">پریمیوم</span>` : ""}</h3>
+        <p>${desc}</p></span>
+      <span class="switch ${on ? "on" : ""} ${isPending ? "pending" : ""}"
+            data-toggle="${key}" role="switch" aria-checked="${on ? "true" : "false"}"></span>
+    </div>`;
+  }).join("");
+  return `<div class="back-row fade">
+      <button class="icon-btn" id="backBtn" aria-label="بازگشت">${icon("i-back")}</button>
+      <h2>${esc(g.title)}</h2>
+      <span class="badge">${faNum(active)} فیلتر فعال</span>
+    </div>
+    <div class="card banner fade">${icon("i-shield")}
+      <span>ادمین‌های گروه از همه‌ی فیلترها معاف‌اند. هر چند تنظیم را که خواستی عوض کن و در پایان با دکمه‌ی «ثبت تغییرات» همه را یکجا اعمال کن.</span></div>
+    ${rows}`;
+}
+
+function renderChannels() {
+  return `<div class="section-title" style="margin-top:4px">${icon("i-mega")}کانال‌های ثبت‌شده</div>
+  ${DATA.channels.length ? DATA.channels.map(channelRow).join("")
+    : emptyState("i-mega", "هنوز کانالی ثبت نشده",
+      "ربات را ادمین کانالت کن و از منوی «ابزار کانال» در ربات، کانال را ثبت کن؛ " +
+      "بعد می‌توانی پست زمان‌بندی، دکمه‌ی شیشه‌ای و تبلیغ با حذف خودکار بسازی.")}`;
+}
+
+function renderScheduled() {
+  return `<div class="section-title" style="margin-top:4px">${icon("i-clock")}پست‌های زمان‌بندی‌شده</div>
+  ${DATA.scheduled.length ? DATA.scheduled.map(scheduledRow).join("")
+    : emptyState("i-clock", "صف انتشار خالی است",
+      "پست زمان‌بندی‌شده‌ای نداری. از ابزار کانال در ربات، اولین پستت را برای انتشار خودکار زمان‌بندی کن.")}`;
+}
+
+function renderPremium() {
+  const m1 = DATA.prices.m1, m3 = DATA.prices.m3;
+  const perMonth = Math.round(m3 / 3);
+  const save = m1 * 3 > m3 ? Math.round((1 - m3 / (m1 * 3)) * 100) : 0;
+  return `<section class="card hero fade" style="text-align:center">
+      <div class="kicker">اشتراک پریمیوم</div>
+      <h2>قدرت کامل، <span class="gold-text">بدون محدودیت</span></h2>
+      <p>${DATA.premium
+        ? "اشتراکت فعال است" + (DATA.until ? " و تا " + esc(faDate(DATA.until)) + " اعتبار دارد." : ".")
+        : "گروه و کانال نامحدود، کپچای ضدربات و صف انتشار نامحدود."}</p>
+      ${premiumPill()}
+    </section>
+    <div style="height:14px"></div>
+    <div class="card plan fade">
+      <h3>${icon("i-gem")}پلن یک‌ماهه</h3>
+      <div class="price">${faNum(m1)} <small>تومان</small></div>
+      <div class="per">برای شروع و تست همه‌ی امکانات</div>
+      <button class="btn ghost" data-buy>فعال‌سازی یک‌ماهه</button>
+    </div>
+    <div class="card plan featured fade">
+      <span class="badge tag">به‌صرفه‌تر${save ? " · " + faNum(save) + "٪ صرفه‌جویی" : ""}</span>
+      <h3>${icon("i-crown")}پلن سه‌ماهه</h3>
+      <div class="price gold-text">${faNum(m3)} <small>تومان</small></div>
+      <div class="per">ماهی فقط ${faNum(perMonth)} تومان</div>
+      <button class="btn" data-buy>${icon("i-crown")}فعال‌سازی سه‌ماهه</button>
+    </div>
+    <ul class="card features fade">
+      <li>${icon("i-check")}افزودن گروه و کانال نامحدود</li>
+      <li>${icon("i-check")}کپچای عضو جدید؛ بهترین دفاع در برابر ربات‌های اسپم</li>
+      <li>${icon("i-check")}صف پست زمان‌بندی‌شده‌ی نامحدود</li>
+      <li>${icon("i-check")}تبلیغ با حذف خودکار در کانال</li>
+      <li>${icon("i-check")}دسترسی زودتر به قابلیت‌های جدید</li>
+    </ul>
+    <p style="text-align:center;color:var(--muted);font-size:12.5px;line-height:2">
+      پرداخت امن از درگاه زیبال داخل ربات انجام می‌شود.</p>`;
+}
+
+function render() {
+  if (!DATA) return;
+  const chip = document.getElementById("userChip");
+  chip.hidden = false;
+  document.getElementById("userName").textContent = DATA.user.name;
+  document.getElementById("userAvatar").textContent = (DATA.user.name || "؟").trim().charAt(0);
+
+  let html = "";
+  if (screen === "dashboard") html = renderDashboard();
+  else if (screen === "groups") html = renderGroups();
+  else if (screen === "channels") html = renderChannels();
+  else if (screen === "scheduled") html = renderScheduled();
+  else if (screen === "premium") html = renderPremium();
+  else if (screen === "group") {
+    const g = DATA.groups.find((x) => x.id === openGroupId);
+    html = g ? renderGroupDetail(g) : renderGroups();
+    if (!g) screen = "groups";
+  }
+  view.innerHTML = html;
+  renderNav();
+  bindView();
+  window.scrollTo({top: 0});
+}
+
+/* ---------------- تعامل‌ها ---------------- */
+function clearPending() {
+  pending = new Map();
+  document.getElementById("pendingBar").classList.remove("show");
+}
+function showPending(g) {
+  const items = [...pending.values()];
+  const names = items.map((p) =>
+    `«${TOGGLE_LABEL[p.key]}» ${p.value ? "روشن" : "خاموش"}`).join("، ");
+  document.getElementById("pendingText").textContent =
+    `${faNum(items.length)} تغییر در گروه «${g.title}»: ${names}. ` +
+    "با ثبت، همه یکجا اعمال می‌شوند، مینی‌اپ بسته می‌شود و تأیید در چت ربات می‌آید.";
+  document.getElementById("pendingBar").classList.add("show");
+}
+
+function bindView() {
+  view.querySelectorAll("[data-group]").forEach((el) => el.onclick = () => {
+    haptic("light");
+    openGroupId = Number(el.dataset.group);
+    screen = "group";
+    render();
+  });
+  view.querySelectorAll("[data-goto]").forEach((el) => el.onclick = () => {
+    haptic("light"); screen = el.dataset.goto; location.hash = screen; render();
+  });
+  const back = document.getElementById("backBtn");
+  if (back) back.onclick = () => { haptic("light"); clearPending(); screen = "groups"; render(); };
+
+  view.querySelectorAll("[data-toggle]").forEach((el) => el.onclick = async () => {
+    const g = DATA.groups.find((x) => x.id === openGroupId);
+    if (!g) return;
+    const key = el.dataset.toggle;
+    if (MODE === "api" || MODE === "demo") {
+      haptic("medium");
+      const value = g.settings[key] ? 0 : 1;
+      await doAction({action: "toggle", chat_id: g.id, key, value},
+                     () => { g.settings[key] = value; });
+      return;
+    }
+    // حالت استاتیک: تغییرات جمع می‌شوند و با یک batch ارسال می‌شوند
+    haptic("medium");
+    const id = g.id + ":" + key;
+    const current = pending.has(id) ? pending.get(id).value : g.settings[key];
+    const value = current ? 0 : 1;
+    if (value === g.settings[key]) pending.delete(id);
+    else pending.set(id, {chat_id: g.id, key, value});
+    render();
+    if (pending.size) showPending(g);
+    else document.getElementById("pendingBar").classList.remove("show");
+  });
+
+  view.querySelectorAll("[data-cancel]").forEach((el) => el.onclick = () => {
+    const id = Number(el.dataset.cancel);
+    const post = DATA.scheduled.find((s) => s.id === id);
+    confirmModal("لغو پست زمان‌بندی‌شده",
+      `پست «${post ? post.channel_title : ""}» برای ${post ? faDate(post.at) : ""} لغو شود؟ این کار برگشت‌پذیر نیست.`,
+      async () => {
+        await doAction({action: "cancel_scheduled", id},
+          () => { DATA.scheduled = DATA.scheduled.filter((s) => s.id !== id); });
+      });
+  });
+
+  view.querySelectorAll("[data-buy]").forEach((el) => el.onclick = async () => {
+    haptic("medium");
+    if (MODE === "demo") { toast("در ربات واقعی، پلن‌ها و درگاه پرداخت در چت ربات باز می‌شود."); return; }
+    await doAction({action: "premium"});
+  });
+
+  const refresh = document.getElementById("refreshBtn");
+  if (refresh) refresh.onclick = async () => {
+    haptic("light");
+    if (MODE === "api") {
+      const snap = await apiCall("/api/miniapp/me");
+      if (snap && snap.v) { DATA = snap; toast("اطلاعات به‌روز شد."); haptic("ok"); render(); return; }
+      toast("ارتباط با سرور برقرار نشد."); haptic("err"); return;
+    }
+    if (MODE === "demo") { toast("حالت نمایشی است."); return; }
+    await doAction({action: "refresh"});
+  };
+}
+
+document.getElementById("pendingCancel").onclick = () => { haptic("light"); clearPending(); render(); };
+document.getElementById("pendingApply").onclick = async () => {
+  if (!pending.size) return;
+  const items = [...pending.values()].map((p) =>
+    ({action: "toggle", chat_id: p.chat_id, key: p.key, value: p.value}));
+  clearPending();
+  await doAction({action: "batch", items});
+};
+
+let modalYesHandler = null;
+function confirmModal(title, text, onYes) {
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = text;
+  document.getElementById("modalWrap").classList.add("show");
+  modalYesHandler = onYes;
+  haptic("medium");
+}
+document.getElementById("modalNo").onclick = () =>
+  document.getElementById("modalWrap").classList.remove("show");
+document.getElementById("modalYes").onclick = async () => {
+  document.getElementById("modalWrap").classList.remove("show");
+  if (modalYesHandler) await modalYesHandler();
+};
+
+/* ---------------- شروع ---------------- */
+(async function init() {
+  const hash = (location.hash || "").replace("#", "");
+  if (["dashboard", "groups", "channels", "scheduled", "premium"].includes(hash)) screen = hash;
+
+  const snapshot = snapshotFromParam();
+  const hasInitData = !!(tg && tg.initData);
+
+  if (hasInitData) {
+    const snap = await apiCall("/api/miniapp/me");
+    if (snap && snap.v) { DATA = snap; MODE = "api"; }
+  }
+  if (!DATA && snapshot) { DATA = snapshot; MODE = "static"; }
+  if (!DATA && hasInitData) { DATA = emptyData(); MODE = "empty"; }
+  if (!DATA) { DATA = demoData(); MODE = "demo"; }
+
+  if (hash === "group" && DATA.groups.length) {
+    openGroupId = DATA.groups[0].id;
+    screen = "group";
+  }
+  render();
+})();
+</script>
+</body>
+</html>
